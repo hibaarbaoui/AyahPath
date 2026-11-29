@@ -1,110 +1,272 @@
 # AyahPath – Your Journey with the Quran
 
-**AyahPath** is a modern Quran learning platform designed to help Muslims read, understand, memorize and revise the Holy Quran through an accessible and interactive digital experience.
+**Read. Understand. Memorize. Reflect.**
 
-The platform brings together Quran reading, audio recitation, memorization tools, revision tracking, Hadith, Adhkar and Islamic learning resources in one place.
+AyahPath is a multilingual Quran learning platform designed to make reading, understanding and memorizing the Holy Quran more accessible and organized.
 
-Our goal is to make Quran learning more accessible, organized and engaging for everyone.
+The platform brings together Quran reading, audio recitation, memorization, revision, Tafsir, Hadith and daily Adhkar in one integrated environment.
+
+With a focus on accessibility and a user-friendly experience, AyahPath aims to support learners in building a consistent relationship with the Quran.
 
 ---
 
 ## Features
 
-- **Quran Reader:** Read the Holy Quran with multiple translations.
-- **Audio Recitation:** Listen to Quran recitations from different renowned reciters.
-- **Smart Memorization:** Organize and track your Quran memorization journey.
-- **Smart Revision:** Review previously memorized verses and monitor your progress.
-- **Quran Understanding:** Access available Tafsir resources to deepen your understanding.
-- **Mutashabihat:** Explore similar Quranic verses to improve memorization and distinguish between them.
-- **Hadith Library:** Explore Hadith resources.
-- **Adhkar & Duas:** Access daily Islamic supplications and remembrance.
-- **Progress Tracking:** Follow your learning activities and personal goals.
-- **Multilingual Interface:** Use the platform in Arabic, English or French.
-- **User Authentication:** Secure registration, login and account management.
-- **Accessibility:** Designed to provide a more inclusive learning experience.
+### Quran Learning
+- **Quran Reader:** Read all 114 Surahs of the Holy Quran.
+- **Multiple Translations:** Access available Quran translations in different languages.
+- **Audio Recitation:** Listen to Quran recitations from different reciters.
+- **Quran Understanding:** Explore available Tafsir resources, including Tafsir Al-Muyassar.
+- **Random Ayah:** Discover and reflect on Quranic verses.
+
+### Memorization and Revision
+- **Smart Memorization:** Organize your Quran memorization activities.
+- **Smart Revision:** Review previously memorized verses.
+- **Progress Tracking:** Monitor your learning activities and progress.
+- **Bookmarks:** Save and revisit important Quranic verses.
+
+### Islamic Resources
+- **Hadith Library:** Browse and search Hadith collections, with Arabic and available translations.
+- **Adhkar & Duas:** Access daily Islamic remembrances and supplications.
+
+### Personalization and Accessibility
+- **Multilingual Interface:** Switch between Arabic, English and French.
+- **Arabic RTL Support:** Right-to-left layout for Arabic.
+- **User Accounts:** Register, sign in and manage your account.
+- **Email Verification:** Verify accounts through email codes.
+- **Password Recovery:** Reset forgotten passwords.
+- **Two-Factor Authentication:** Secure accounts using authenticator applications (TOTP).
+- **Admin Dashboard:** Manage users and application content.
 
 ---
 
 ## Technology Stack
 
-| Category | Technologies |
+| Category | Technology |
 |---|---|
 | Frontend | React 19 |
-| Framework | TanStack Start |
+| Full-stack Framework | TanStack Start |
+| Routing | TanStack Router |
 | Styling | Tailwind CSS |
-| Backend | TanStack Start server functions |
+| UI Components | Radix UI |
 | Database | Supabase PostgreSQL |
 | Authentication | Supabase Auth |
-| Deployment Target | Cloudflare Workers |
-| Islamic Data | UmmahAPI and fallback providers |
+| Data Fetching | TanStack Query |
+| Deployment | Cloudflare Workers |
+| Build Tool | Vite |
+
+---
+
+## Islamic Data Sources and APIs
+
+AyahPath integrates external Islamic data providers to retrieve Quranic content, translations, recitations, Tafsir and Hadith.
+
+### 1. Primary API: UmmahAPI
+
+**Documentation:** https://ummahapi.com/api/docs
+
+UmmahAPI is the primary provider for the Quran data layer and selected Hadith and Tafsir requests.
+
+It is used for:
+- Quranic Surah text.
+- English Quran translations (Sahih International, Pickthall and Yusuf Ali).
+- Alafasy and Abdul Basit Murattal audio where available.
+- Individual Ayah requests.
+- Tafsir Al-Muyassar requests.
+- Individual English Hadith lookups.
+
+### 2. Additional Providers and Fallbacks
+
+| Provider | Purpose |
+|---|---|
+| Al-Quran Cloud | Quran fallback and French Hamidullah translation |
+| Islamic Network CDN | Additional recitations, including Husary and Minshawi |
+| fawazahmed0 Hadith API | Hadith browsing, searching, chapter filtering, French translations and fallback lookups |
+
+### API Fallback Architecture
+
+AyahPath uses automatic fallback mechanisms to improve content availability.
+
+When UmmahAPI is unreachable, returns an error or provides an unexpected response, the application can use its legacy providers.
+
+The Hadith implementation also uses the legacy dataset for browsing, search, chapter filtering and French translations, while attempting UmmahAPI for individual English Hadith lookups.
+
+**Important:** A fallback response does not mean the requested content came from UmmahAPI.
+
+The main API implementation files are:
+
+- `src/lib/ummah.server.js`
+- `src/lib/quran.server.js`
+- `src/lib/hadith.server.js`
+- `src/lib/quran.legacy.server.js`
+- `src/lib/hadith.legacy.server.js`
+
+To inspect the live API integration:
+
+```bash
+npm run check:ummah
+```
+
+An optional free UmmahAPI key can be configured to increase the rate limit. See `.dev.vars.example`.
+
+---
+
+## Project Architecture
+
+The project uses TanStack Start with React 19 and server-side functionality.
+
+Supabase provides PostgreSQL database services and authentication.
+
+```text
+AyahPath/
+│
+├── src/
+│   ├── api/
+│   ├── components/
+│   │   ├── app/
+│   │   ├── auth/
+│   │   ├── dashboard/
+│   │   ├── landing/
+│   │   ├── onboarding/
+│   │   ├── quran/
+│   │   ├── revision/
+│   │   ├── site/
+│   │   └── ui/
+│   │
+│   ├── lib/
+│   │   ├── AuthContext.jsx
+│   │   ├── i18n.jsx
+│   │   ├── supabase.js
+│   │   ├── ummah.server.js
+│   │   ├── quran.server.js
+│   │   ├── hadith.server.js
+│   │   └── revision-scheduler.js
+│   │
+│   ├── routes/
+│   ├── router.jsx
+│   ├── server.js
+│   └── start.js
+│
+├── scripts/
+├── supabase/
+│   ├── schema.sql
+│   └── seed_adhkar.sql
+│
+├── .env.example
+├── .dev.vars.example
+├── package.json
+├── vite.config.js
+├── wrangler.jsonc
+└── README.md
+```
 
 ---
 
 ## Getting Started
 
-### 1. Requirements
+### Prerequisites
 
-Before installing AyahPath, make sure you have:
+Make sure you have installed:
 
-- Node.js (LTS recommended)
-- npm
-- A Supabase account
-- Git
+- Node.js (compatible with the project dependencies).
+- npm.
+- Git.
+- A Supabase account.
 
-### 2. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/hibaarbaoui/AyahPath.git
 cd AyahPath
 ```
 
-### 3. Install dependencies
+### 2. Install Dependencies
 
 ```bash
 npm install
 ```
 
-### 4. Configure Supabase
+### 3. Configure Supabase
 
-1. Create a project at [Supabase](https://supabase.com).
-2. Open the SQL Editor.
-3. Execute the contents of `supabase/schema.sql`.
-4. Optionally execute `supabase/seed_adhkar.sql` to populate the Adhkar and Duas section.
+1. Create a project at https://supabase.com.
+2. Open the Supabase Dashboard.
+3. Navigate to **SQL Editor → New Query**.
+4. Copy the complete contents of `supabase/schema.sql`.
+5. Execute the SQL script.
 
-From **Project Settings → API**, obtain your project URL and publishable/anon key.
+This creates the required database tables, profiles, permissions and Row Level Security policies.
 
-### 5. Configure environment variables
+### 4. Populate Adhkar and Duas
 
-On Windows PowerShell:
+Optionally, execute:
+
+```text
+supabase/seed_adhkar.sql
+```
+
+This script populates the Adhkar and Duas section with 137 supplications.
+
+Review the content against trusted Islamic sources before making it available to users.
+
+### 5. Configure Environment Variables
+
+Create the environment files from the provided examples.
+
+**Windows PowerShell:**
 
 ```powershell
 copy .env.example .env
 copy .dev.vars.example .dev.vars
 ```
 
-Configure the following variables:
+**Other operating systems:**
 
-**`.env`**
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
+```bash
+cp .env.example .env
+cp .dev.vars.example .dev.vars
+```
 
-**`.dev.vars`**
-- `SUPABASE_SERVICE_ROLE_KEY`
+Configure `.env`:
 
-Never expose the service-role key in frontend code or commit real environment files to GitHub.
+```env
+VITE_SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR-ANON-OR-PUBLISHABLE-KEY
+VITE_MFA_POLICY=
+```
 
-### 6. Configure authentication
+Configure `.dev.vars`:
 
-In Supabase Dashboard → Authentication:
+```env
+SUPABASE_SERVICE_ROLE_KEY=YOUR-SERVICE-ROLE-KEY
+```
 
-- Enable Email authentication.
-- Configure email confirmation.
+The service-role key is server-side only and must never be exposed in frontend code or committed to GitHub.
+
+### 6. Configure Authentication
+
+In the Supabase Dashboard, navigate to **Authentication**.
+
+Configure the following settings:
+
+- Enable the Email provider.
+- Enable email confirmation.
 - Set the email OTP length to 6 digits.
-- Configure the confirmation email template using `{{ .Token }}` if using email OTP verification.
-- Add your local and production URLs to the allowed redirect URLs.
-- Enable TOTP if you want to use authenticator-based two-factor authentication.
+- Configure the confirmation email template using `{{ .Token }}`.
+- Configure SMTP if required for your email delivery setup.
+- Set your production URL as the Site URL.
+- Add your local and production URLs to the allowed Redirect URLs.
+- Enable TOTP under Multi-Factor Authentication.
 
-### 7. Run locally
+Example redirect URLs:
+
+```text
+http://localhost:5173/**
+https://YOUR-DOMAIN/**
+```
+
+Use the actual local port displayed by Vite if it differs.
+
+### 7. Run the Application
 
 ```bash
 npm run dev
@@ -114,96 +276,81 @@ Open the local URL displayed in your terminal.
 
 ---
 
-## Islamic Data Sources and APIs
+## Administrator Configuration
 
-AyahPath integrates Islamic data services to provide Quranic and educational content.
+New accounts are assigned the regular user role.
 
-### Primary API
+To create the first administrator:
 
-**[UmmahAPI](https://ummahapi.com/api/docs)**
-
-Used for:
-- Quranic Surah text.
-- Quran translations.
-- Recitation audio.
-- Tafsir resources.
-- Hadith data.
-
-### Additional providers and fallbacks
-
-| Provider | Purpose |
-|---|---|
-| Al-Quran Cloud | Quran data and additional translations |
-| Islamic Network CDN | Additional Quran recitations and translations |
-| fawazahmed0 Hadith API | Hadith fallback data |
-
-The application uses automatic fallback mechanisms when the primary API is unavailable or returns an unexpected response.
-
-API implementation:
-- `src/lib/ummah.server.js`
-- `src/lib/quran.server.js`
-- `src/lib/hadith.server.js`
-- `src/lib/quran.legacy.server.js`
-- `src/lib/hadith.legacy.server.js`
-
-To inspect API integration:
-
-```bash
-npm run check:ummah
-```
-
-An optional `UMMAH_API_KEY` can be configured to increase the API rate limit.
-
----
-
-## Database and Administration
-
-AyahPath uses Supabase PostgreSQL to store application data and Supabase Auth to manage user accounts.
-
-To configure the first administrator:
-
-1. Register an account.
+1. Register an account through AyahPath.
 2. Open the Supabase SQL Editor.
-3. Execute the following query, replacing the email:
+3. Execute the following query, replacing the example email with your registered email:
 
 ```sql
 UPDATE public.profiles
 SET role = 'admin'
-WHERE email = 'your-email@example.com';
+WHERE email = 'you@example.com';
 ```
+
+The administrator can then access the available administration features.
 
 ---
 
-## Deployment
+## Security
 
-The project is configured for Cloudflare Workers.
+AyahPath uses Supabase authentication and Row Level Security to protect user data.
 
-### 1. Authenticate
+Important security considerations:
+
+- Keep private environment variables out of GitHub.
+- Never expose the Supabase service-role key in frontend code.
+- Use Row Level Security to protect database records.
+- Configure authentication redirect URLs correctly.
+- Use TOTP authenticator applications for additional account security.
+
+**Authentication limitations:**
+- Two-factor authentication uses authenticator applications (TOTP).
+- SMS-based verification is not supported.
+- MFA is optional by default.
+- Set `VITE_MFA_POLICY=required` to require authenticator enrollment for all users.
+
+---
+
+## Deployment – Cloudflare Workers
+
+AyahPath is configured for Cloudflare Workers.
+
+### 1. Authenticate with Cloudflare
 
 ```bash
 npx wrangler login
 ```
 
-### 2. Configure server secrets
+### 2. Configure the Supabase Secret
 
 ```bash
 npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 ```
 
-### 3. Configure build variables
+### 3. Configure Build Variables
 
-Set:
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
+Set the following variables before building:
 
-### 4. Build and deploy
+```env
+VITE_SUPABASE_URL=YOUR-SUPABASE-URL
+VITE_SUPABASE_ANON_KEY=YOUR-SUPABASE-KEY
+```
+
+These can be configured in `.env` or through the Cloudflare dashboard when using Git-connected builds.
+
+### 4. Build and Deploy
 
 ```bash
 npm run build
 npx wrangler deploy
 ```
 
-The project currently targets Cloudflare Workers. Other hosting platforms may require a different deployment configuration.
+The current project configuration targets Cloudflare Workers. Other hosting providers, such as Render or Vercel, may require a different build target and deployment configuration.
 
 ---
 
@@ -215,53 +362,93 @@ Run the available tests:
 npm test
 ```
 
-Check code quality:
+The test suite covers:
+- Quran fallback behavior.
+- Hadith fallback behavior.
+- Saved UmmahAPI response-shape fixtures.
+
+Run ESLint:
 
 ```bash
 npm run lint
 ```
 
-Validate API integration:
+Check the live API integration:
 
 ```bash
 npm run check:ummah
 ```
 
-The repository includes saved API response fixtures to test fallback behavior and response parsing without requiring a live API connection.
+The API check requires internet access.
+
+For a complete local verification, run:
+
+```bash
+npm ci
+npm run build
+npm run lint
+npm test
+npm run check:ummah
+```
+
+Also manually test registration, email verification, login, password recovery, TOTP, language switching, Quran reading, audio, Hadith, Adhkar, bookmarks, memorization, revision and administrator permissions.
 
 ---
 
-## Security Notes
+## Current Development and Verification Status
 
-- Keep all private environment variables outside Git.
-- Never expose the Supabase service-role key.
-- Use Supabase Row Level Security (RLS) to protect database records.
-- Configure production redirect URLs correctly.
-- Review authentication and access-control settings before deployment.
+The project includes automated tests for fallback behavior and saved API response fixtures.
+
+According to the project's `FINAL-AUDIT.md`:
+
+- The built-in test suite passed.
+- The source files passed JSX/TypeScript syntax parsing.
+- Live API verification remains necessary.
+- Production build, ESLint and browser testing still require completion in an environment with the necessary dependencies and network access.
+
+The application must also be connected to a configured Supabase project before authentication and database features can be fully tested.
 
 ---
 
 ## Credits and Acknowledgements
 
-AyahPath uses open Islamic data resources and community-maintained projects.
+AyahPath uses open-source projects and community-maintained Islamic datasets.
 
-**Adhkar datasets:**
+### Adhkar Datasets
+
 - [Morning and Evening Adhkar Database – Seen Arabic](https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB)
 - [Islamic Pro – Azkar API](https://github.com/YousefAsalya/Islamic-Pro-azkar-API)
 
-**Quran and Hadith resources:**
+### Quran and Hadith Resources
+
 - [UmmahAPI](https://ummahapi.com)
 - [Al-Quran Cloud](https://alquran.cloud)
 - [fawazahmed0 Hadith API](https://github.com/fawazahmed0/hadith-api)
 
-Please refer to the original projects for their respective licenses and attribution requirements.
+Please consult the original projects for their licenses, usage terms and attribution requirements.
 
 ---
 
 ## Project Information
 
-**Project:** AyahPath  
-**Repository:** https://github.com/hibaarbaoui/AyahPath  
-**Purpose:** Quran learning, memorization and Islamic education.
+**Project Name:** AyahPath
 
-*AyahPath – Learn, Reflect, Memorize, and Grow.*
+**Repository:** https://github.com/hibaarbaoui/AyahPath
+
+**Framework:** TanStack Start + React 19
+
+**Database and Authentication:** Supabase
+
+**Deployment Target:** Cloudflare Workers
+
+**Purpose:** Quran reading, understanding, memorization and Islamic learning.
+
+---
+
+<p align="center">
+  **AyahPath**
+  
+  *Read. Understand. Memorize. Reflect.*
+  
+  A journey of learning, one Ayah at a time.
+</p>
