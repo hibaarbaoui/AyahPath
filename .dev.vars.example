@@ -1,0 +1,10 @@
+# Server-only secrets for local development (copy to .dev.vars). NEVER commit the real file.
+# Supabase Dashboard -> Project Settings -> API -> service_role / secret key
+SUPABASE_SERVICE_ROLE_KEY=YOUR-SERVICE-ROLE-KEY
+
+# Optional. UmmahAPI works without a key; a free key (https://ummahapi.com/register) lifts the rate limit.
+# In production: npx wrangler secret put UMMAH_API_KEY
+# UMMAH_API_KEY=
+
+# Optional, if you add AI features later
+# OPENAI_API_KEY=
